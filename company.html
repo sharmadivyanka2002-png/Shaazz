@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SHAAZZ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(black,#1a1a1a);
+    color:white;
+}
+
+/* NAVBAR */
+nav{
+    display:flex;
+    justify-content:space-between;
+    padding:15px;
+    background:#000;
+    position:sticky;
+    top:0;
+}
+nav h1{color:gold;}
+nav input{
+    padding:8px;
+    border-radius:20px;
+    border:none;
+}
+nav button{
+    background:gold;
+    border:none;
+    padding:8px;
+    margin-left:5px;
+}
+
+/* HERO */
+.hero{
+    height:60vh;
+    background:url('https://images.unsplash.com/photo-1521335629791-ce4aec67dd47') center/cover;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+.hero h1{font-size:50px;}
+.hero button{
+    padding:12px 25px;
+    background:gold;
+    border:none;
+}
+
+/* FILTERS */
+.filters{
+    text-align:center;
+    margin:20px;
+}
+.filters button{
+    margin:5px;
+    padding:10px;
+    background:#333;
+    border:none;
+    color:white;
+}
+.filters button:hover{background:gold;}
+
+/* PRODUCTS */
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    padding:20px;
+}
+.card{
+    background:#111;
+    padding:10px;
+    border-radius:10px;
+    transition:0.3s;
+}
+.card:hover{transform:scale(1.05);}
+.card img{width:100%;}
+.price{color:gold;}
+.badge{
+    color:black;
+    background:gold;
+    padding:3px;
+    font-size:12px;
+}
+
+/* SIDE PANELS */
+.panel{
+    position:fixed;
+    top:0;
+    right:-320px;
+    width:300px;
+    height:100%;
+    background:#000;
+    padding:15px;
+    transition:0.3s;
+    overflow:auto;
+}
+.show{right:0;}
+
+/* BUTTONS */
+.btn{
+    background:gold;
+    border:none;
+    padding:8px;
+    margin-top:5px;
+    width:100%;
+}
+
+/* POPUP */
+.popup{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:gold;
+    color:black;
+    padding:10px;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+<h1>SHAAZZ</h1>
+<div>
+<input id="search" placeholder="Search...">
+<button onclick="openCart()">??</button>
+<button onclick="openWish()">??</button>
+<button onclick="openLogin()">??</button>
+</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+<h1>MEGA SALE ??</h1>
+<p>Up to 80% OFF</p>
+<button>Shop Now</button>
+</div>
+
+<!-- FILTER -->
+<div class="filters">
+<button onclick="filter('all')">All</button>
+<button onclick="filter('men')">Men</button>
+<button onclick="filter('women')">Women</button>
+<button onclick="filter('sale')">Sale</button>
+</div>
+
+<!-- PRODUCTS -->
+<div class="products" id="products"></div>
+
+<!-- CART -->
+<div class="panel" id="cart">
+<h2>Cart</h2>
+<ul id="cartItems"></ul>
+<h3>Total ?<span id="total">0</span></h3>
+<button class="btn" onclick="checkout()">Checkout</button>
+</div>
+
+<!-- WISHLIST -->
+<div class="panel" id="wish">
+<h2>Wishlist</h2>
+<ul id="wishItems"></ul>
+</div>
+
+<!-- LOGIN -->
+<div class="panel" id="login">
+<h2>Login</h2>
+<input placeholder="Email"><br><br>
+<input placeholder="Password"><br><br>
+<button class="btn">Login</button>
+</div>
+
+<div class="popup" id="popup">Added!</div>
+
+<script>
+
+let data=[
+{name:"Hoodie",price:999,cat:"men",img:"https://images.unsplash.com/photo-1602810318383"},
+{name:"Jacket",price:2999,cat:"men",img:"https://images.unsplash.com/photo-1542060748"},
+{name:"Dress",price:1999,cat:"women",img:"https://images.unsplash.com/photo-1529139574466"},
+{name:"Top",price:699,cat:"women",img:"https://images.unsplash.com/photo-1523381210434"},
+{name:"Shoes",price:1499,cat:"sale",img:"https://images.unsplash.com/photo-1542291026"},
+{name:"Jeans",price:1299,cat:"men",img:"https://images.unsplash.com/photo-1583001809873"},
+{name:"Skirt",price:899,cat:"women",img:"https://images.unsplash.com/photo-1495121605193"},
+{name:"Cap",price:399,cat:"sale",img:"https://images.unsplash.com/photo-1521369909029"}
+];
+
+let cart=[],wish=[],total=0;
+
+function load(items){
+let box=document.getElementById("products");
+box.innerHTML="";
+items.forEach((p,i)=>{
+box.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p class="price">?${p.price}</p>
+<span class="badge">${p.cat}</span>
+<button class="btn" onclick="addCart(${i})">Add</button>
+<button class="btn" onclick="addWish(${i})">Wishlist</button>
+</div>`;
+});
+}
+load(data);
+
+function addCart(i){
+cart.push(data[i]);
+total+=data[i].price;
+updateCart();
+popup();
+}
+function updateCart(){
+let list=document.getElementById("cartItems");
+list.innerHTML="";
+cart.forEach((x,idx)=>{
+list.innerHTML+=`<li>${x.name} ?${x.price} <button onclick="remove(${idx})">?</button></li>`;
+});
+document.getElementById("total").innerText=total;
+}
+function remove(i){
+total-=cart[i].price;
+cart.splice(i,1);
+updateCart();
+}
+
+function addWish(i){
+wish.push(data[i]);
+let list=document.getElementById("wishItems");
+list.innerHTML+=`<li>${data[i].name}</li>`;
+popup();
+}
+
+function filter(c){
+if(c=="all") load(data);
+else load(data.filter(x=>x.cat==c));
+}
+
+function openCart(){toggle("cart")}
+function openWish(){toggle("wish")}
+function openLogin(){toggle("login")}
+
+function toggle(id){
+document.getElementById(id).classList.toggle("show");
+}
+
+function checkout(){
+alert("Payment Successful ?? (Demo)");
+cart=[];
+total=0;
+updateCart();
+}
+
+function popup(){
+let p=document.getElementById("popup");
+p.style.display="block";
+setTimeout(()=>p.style.display="none",1000);
+}
+
+/* SEARCH */
+document.getElementById("search").addEventListener("input",function(){
+let val=this.value.toLowerCase();
+load(data.filter(x=>x.name.toLowerCase().includes(val)));
+});
+
+</script>
+
+</body>
+</html>
